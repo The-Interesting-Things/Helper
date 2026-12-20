@@ -1,0 +1,23 @@
+name: Publish GeminiHelper
+on:
+  push:
+    branches: [main]
+    paths: [GeminiHelper.apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/GeminiHelper.apk?ref=$GITHUB_SHA" > GeminiHelper.apk
+          echo '4d0d125c9dea4f199c8c030db4714744b918ed905ed6ae6604dbbcda7fc5141f  GeminiHelper.apk' | sha256sum -c -
+          gh release create v1.0.0 GeminiHelper.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'GeminiHelper 1.0.0' --notes '在 Xposed 管理器中启用模块，作用域选择 Google 应用。'
